@@ -48,14 +48,14 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python -m pytest -q                # all 227 tests, one command (a bare `pytest` also works)
+python -m pytest -q                # all 241 tests, one command (a bare `pytest` also works)
 python run.py                      # then open http://127.0.0.1:5000
 ```
 
 Coverage and lint, as run in CI:
 
 ```bash
-python -m pytest -q --cov=liner    # about 96% of liner/
+python -m pytest -q --cov=liner    # about 97% of liner/
 ruff check .
 ```
 
