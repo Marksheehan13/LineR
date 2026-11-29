@@ -166,3 +166,24 @@ def test_user_supplied_text_is_escaped_in_the_page(config):
     doc_id = doc_id_from(post_upload(c))
     html = c.post(f"/documents/{doc_id}", data={"action": "check", "supplier": "<script>alert(1)</script>"}).get_data(as_text=True)
     assert "<script>alert(1)</script>" not in html and "&lt;script&gt;" in html
+
+
+def test_checking_an_already_confirmed_document_sends_you_to_the_rows(client):
+    doc_id = doc_id_from(post_upload(client))
+    client.post(f"/documents/{doc_id}", data={"action": "accept"})
+    r = client.post(f"/documents/{doc_id}", data={"action": "check"})
+    assert r.status_code == 302 and "/rows" in r.headers["Location"]
+
+
+def test_a_request_with_no_signed_in_user_is_refused():
+    from decimal import Decimal
+    from flask import Flask
+    from liner.presentation_logic.controllers import build_blueprint
+
+    class NobodyIsSignedIn:
+        def authenticate(self, credentials):
+            return None
+
+    app = Flask(__name__)
+    app.register_blueprint(build_blueprint(None, NobodyIsSignedIn(), (Decimal("23"),)))
+    assert app.test_client().get("/rows").status_code == 401
