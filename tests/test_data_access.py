@@ -138,3 +138,20 @@ def test_audit_log_is_idempotent_per_document(db):
     for _ in range(2):
         log.record_corrections("d1", "demo", [Correction("total", "1", "2", "corrected")], fields_shown=3)
     assert log.summary()["corrections"] == {"total": 1} and log.summary()["documents"] == 1
+
+
+def test_a_failed_audit_write_is_rolled_back_and_raised(db):
+    log = SqliteAuditLog(db)
+    log.record_corrections("d1", "demo", [Correction("total", "1.00", "2.00", "corrected")], fields_shown=3)
+    with pytest.raises(Exception):
+        log.record_corrections("d1", "demo", [Correction(None, "x", "y", "corrected")], fields_shown=3)
+    with db.connection() as conn:
+        rows = conn.execute("SELECT field FROM corrections WHERE doc_id = 'd1'").fetchall()
+    assert [r["field"] for r in rows] == ["total"]      # the first write is still there, untouched
+
+
+def test_the_counter_rolls_back_and_raises_when_the_database_fails(db, repo):
+    with db.connection() as conn:
+        conn.execute("DROP TABLE counters")
+    with pytest.raises(Exception):
+        repo.next_counter("demo")
