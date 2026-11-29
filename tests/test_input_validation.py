@@ -2,6 +2,7 @@ import io
 from decimal import Decimal as D
 
 import pytest
+from PIL import Image
 from reportlab.pdfgen import canvas
 
 from liner.config import ALLOWED_BANDS
@@ -112,3 +113,25 @@ def test_control_characters_are_stripped():
 def test_absurd_amounts_are_refused():
     _, errors, _ = parse_edits({"total": "99999999999.00"}, ALLOWED_BANDS)
     assert "total" in errors
+
+
+def test_blank_fields_clear_the_value_instead_of_being_left_alone():
+    form = {"date": "", "total": "", "line-0-amount": " ", "line-0-band": ""}
+    e, errors, _ = parse_edits(form, ALLOWED_BANDS)
+    assert not errors
+    assert e.date is None and e.total is None
+    assert e.lines[0].amount is None and e.lines[0].band is None
+
+
+def test_an_over_long_line_description_is_reported_and_not_applied():
+    e, errors, typed = parse_edits({"line-0-detail": "x" * 500}, ALLOWED_BANDS)
+    assert "line:0:detail" in errors and typed["line:0:detail"] == "x" * 500
+    assert e.lines[0].detail is UNSET
+
+
+def test_an_image_with_too_many_pixels_is_refused(monkeypatch):
+    # validate_upload sets Pillow's global pixel limit, so put it back after this test
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", Image.MAX_IMAGE_PIXELS)
+    # 100 x 100 = 10,000 pixels, over the 7,000 limit but under the point where Pillow itself refuses
+    with pytest.warns(Warning), pytest.raises(ValidationError, match="too large"):
+        validate_upload("a.png", png_bytes((100, 100)), UploadLimits(max_pixels=7_000))
