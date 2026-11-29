@@ -42,3 +42,17 @@ def test_amount_regex_does_not_read_dates_or_phone_numbers_as_money():
     assert not AMOUNT_RE.findall("Date 03.11.2026")
     assert [m.group() for m in AMOUNT_RE.finditer("3 x book - 82.44 0%")] == ["82.44"]
     assert [m.group() for m in AMOUNT_RE.finditer("Discount -2.00")] == ["-2.00"]
+
+
+def test_a_comma_with_three_digits_after_it_is_a_thousands_separator():
+    assert parse_amount("1,234") == D("1234.00")
+
+
+@pytest.mark.parametrize("text", ["1,2345", ",123"])
+def test_a_comma_in_the_wrong_place_is_not_an_amount(text):
+    assert parse_amount(text) is None
+
+
+@pytest.mark.parametrize("text", ["abc", "123", "23.55", ""])
+def test_parse_rate_rejects_things_that_are_not_rates(text):
+    assert parse_rate(text) is None
