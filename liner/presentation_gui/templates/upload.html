@@ -1,16 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Upload - LineR<script>
-// Show the chosen file name and highlight the drop area.
-(function () {
-  var input = document.getElementById('document'), out = document.getElementById('picked');
-  input.addEventListener('change', function () {
-    var f = input.files && input.files[0];
-    out.hidden = !f; out.textContent = f ? 'Selected: ' + f.name : '';
-    input.closest('.drop').classList.toggle('has-file', !!f);
-  });
-})();
-</script>
-{% endblock %}
+{% block title %}Upload - LineR{% endblock %}
 {% block content %}
 <section class="card narrow">
   <h1>1. Upload a document</h1>
