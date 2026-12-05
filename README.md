@@ -1,4 +1,4 @@
-# LineR (IS3329 Deliverable 2)
+# LineR (IS3329 Deliverable 3)
 
 ![tests](https://github.com/Marksheehan13/LineR/actions/workflows/tests.yml/badge.svg)
 
@@ -48,7 +48,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python -m pytest -q                # all 241 tests, one command (a bare `pytest` also works)
+python -m pytest -q                # all 250 tests, one command (a bare `pytest` also works)
 python run.py                      # then open http://127.0.0.1:5000
 ```
 
@@ -76,6 +76,27 @@ file holding the correct answer). Try:
 Make more documents: `python -m tools.make_documents --out data/synthetic --n 30 --seed 7`.
 Measure reading accuracy on them: `python -m tools.evaluate --dir data/synthetic`.
 Train and evaluate the classifier: `python -m tools.train_classifier`.
+
+`data/demo/demo_blurred.png` is a blurred copy of a sample invoice. Upload it to see the unreadable-document screen.
+
+## Evaluation (Deliverable 3)
+
+The results quoted in the test report come from these commands, run on 60 held-out documents (each at three
+quality levels) that were never used for training:
+
+```bash
+python -m tools.make_documents --out data/heldout --n 60 --seed 2026
+python -m tools.evaluate --dir data/heldout                                            # field-level reading accuracy
+python -m tools.evaluate_pipeline --dir data/heldout --out docs/results_pipeline.md    # what reaches the books
+python -m tools.evaluate_classifier --out docs/results_classifier.md                   # Naive Bayes against a baseline
+```
+
+`evaluate_pipeline` runs every document through the real application with a careless user who ticks every
+suggestion and corrects nothing, and counts where each document ends: unreadable, stopped by the review,
+saved correct, or saved wrong. `evaluate_classifier` compares the classifier with a supplier-and-keyword
+lookup on generated lines and on 40 awkward lines written by hand (`tools/awkward_lines.py`; the bands are
+illustrative, not tax advice). The results from the last run are in `docs/results_pipeline.md` and
+`docs/results_classifier.md`. Tesseract is 5.3.4 in those runs; a different version can change the numbers slightly.
 
 ## How the code matches the design
 
