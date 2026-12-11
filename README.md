@@ -96,7 +96,7 @@ suggestion and corrects nothing, and counts where each document ends: unreadable
 saved correct, or saved wrong. `evaluate_classifier` compares the classifier with a supplier-and-keyword
 lookup on generated lines and on 40 awkward lines written by hand (`tools/awkward_lines.py`; the bands are
 illustrative, not tax advice). The results from the last run are in `docs/results_pipeline.md` and
-`docs/results_classifier.md`. Tesseract is 5.3.4 in those runs; a different version can change the numbers slightly.
+`docs/results_classifier.md`. Tesseract is v5.4.0 in those runs (Windows); a different version can change the numbers slightly.
 
 ## How the code matches the design
 
