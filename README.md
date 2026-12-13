@@ -55,6 +55,7 @@ python run.py                      # then open http://127.0.0.1:5000
 Coverage and lint, as run in CI:
 
 ```bash
+pip install pytest-cov ruff       # only needed for these two checks
 python -m pytest -q --cov=liner    # about 97% of liner/
 ruff check .
 ```
